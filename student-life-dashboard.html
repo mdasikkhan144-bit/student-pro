@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2563eb">
+  <title>Student Life — Student Dashboard</title>
+  <style>
+    :root {
+      --blue: #2563eb;
+      --blue-dark: #1746b3;
+      --blue-soft: #eff6ff;
+      --ink: #172554;
+      --muted: #64748b;
+      --line: #e5edf8;
+      --surface: #ffffff;
+      --bg: #f5f8ff;
+      --green: #0f9f6e;
+      --shadow: 0 12px 32px rgba(31, 78, 160, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, "Noto Sans Bengali", "Segoe UI", Arial, sans-serif;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; display: flex; }
+    .sidebar {
+      width: 245px; background: #fff; border-right: 1px solid var(--line);
+      padding: 26px 18px; display: flex; flex-direction: column; gap: 28px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px; }
+    .brand-icon {
+      width: 42px; height: 42px; display: grid; place-items: center;
+      color: #fff; border-radius: 14px; font-size: 22px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      box-shadow: 0 8px 18px #2563eb35;
+    }
+    .brand-name { font-size: 18px; font-weight: 800; letter-spacing: -.4px; }
+    .brand-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .nav-label { color: #94a3b8; font-size: 10px; font-weight: 800; letter-spacing: 1.2px; padding: 0 12px; }
+    .nav { display: grid; gap: 7px; }
+    .nav button {
+      border: 0; background: transparent; color: #64748b; text-align: left;
+      padding: 12px 13px; border-radius: 12px; display: flex; align-items: center; gap: 12px;
+      font-weight: 650; transition: .2s;
+    }
+    .nav button:hover, .nav button.active { color: var(--blue); background: var(--blue-soft); }
+    .nav .ico { width: 21px; text-align: center; font-size: 17px; }
+    .side-note {
+      margin-top: auto; background: linear-gradient(145deg, #eff6ff, #f8fbff);
+      border: 1px solid #dbeafe; padding: 15px; border-radius: 16px;
+      color: #31558e; font-size: 12px; line-height: 1.6;
+    }
+    .main { flex: 1; min-width: 0; padding: 27px clamp(18px, 4vw, 48px) 45px; max-width: 1500px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 28px; }
+    .eyebrow { color: var(--muted); font-size: 12px; margin-bottom: 5px; }
+    h1 { font-size: clamp(23px, 3vw, 30px); margin: 0; letter-spacing: -.8px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .language, .icon-btn {
+      border: 1px solid var(--line); background: #fff; color: #334155;
+      border-radius: 11px; padding: 9px 12px; font-weight: 700;
+    }
+    .avatar { width: 39px; height: 39px; border-radius: 50%; display: grid; place-items: center; background: #dbeafe; color: #1d4ed8; font-weight: 800; }
+    .welcome {
+      border-radius: 22px; padding: 25px 28px; color: white; overflow: hidden; position: relative;
+      background: linear-gradient(115deg, #2563eb, #1746b3);
+      box-shadow: 0 14px 30px #2563eb2b; margin-bottom: 23px;
+    }
+    .welcome:after { content: "✦"; position: absolute; right: 7%; top: -38px; font-size: 180px; color: #ffffff12; }
+    .welcome small { opacity: .82; font-weight: 600; }
+    .welcome h2 { font-size: 25px; margin: 8px 0 7px; }
+    .welcome p { margin: 0; opacity: .85; font-size: 13px; }
+    .welcome-tag { display: inline-block; margin-top: 17px; padding: 7px 11px; border: 1px solid #ffffff55; border-radius: 9px; font-size: 11px; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin: 27px 0 14px; gap: 10px; }
+    .section-head h3 { margin: 0; font-size: 16px; }
+    .section-head span { color: var(--muted); font-size: 11px; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 17px; box-shadow: var(--shadow); }
+    .stat { padding: 17px; }
+    .stat-top { display: flex; justify-content: space-between; align-items: center; }
+    .stat-icon { width: 37px; height: 37px; border-radius: 12px; display: grid; place-items: center; font-size: 18px; background: var(--blue-soft); }
+    .stat-label { color: var(--muted); font-size: 11px; font-weight: 650; margin-top: 13px; }
+    .stat-value { font-size: 23px; font-weight: 800; margin-top: 5px; }
+    .stat-foot { font-size: 10px; color: var(--green); margin-top: 5px; }
+    .content-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+    .panel { padding: 19px; }
+    .routine-row { display: grid; grid-template-columns: 58px 1fr auto; gap: 12px; align-items: center; padding: 13px 0; border-bottom: 1px solid #eef2f8; }
+    .routine-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .time { color: var(--blue); font-size: 12px; font-weight: 800; }
+    .subject { font-size: 13px; font-weight: 750; }
+    .teacher { color: var(--muted); font-size: 10px; margin-top: 4px; }
+    .room { color: #64748b; background: #f1f5f9; padding: 6px 8px; border-radius: 8px; font-size: 10px; }
+    .notice { display: flex; gap: 11px; padding: 12px 0; border-bottom: 1px solid #eef2f8; }
+    .notice:last-child { border: 0; }
+    .notice-dot { width: 9px; height: 9px; margin-top: 5px; background: #3b82f6; border-radius: 50%; flex: 0 0 auto; }
+    .notice strong { display: block; font-size: 12px; }
+    .notice small { display: block; color: var(--muted); margin-top: 5px; font-size: 10px; }
+    .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; }
+    .quick { border: 1px solid var(--line); background: white; border-radius: 16px; padding: 17px 13px; text-align: left; color: var(--ink); transition: .2s; box-shadow: var(--shadow); }
+    .quick:hover { transform: translateY(-3px); border-color: #bfdbfe; }
+    .quick .q-icon { font-size: 23px; display: block; margin-bottom: 11px; }
+    .quick strong { font-size: 12px; display: block; }
+    .quick small { color: var(--muted); display: block; font-size: 10px; margin-top: 5px; }
+    .progress-wrap { margin-top: 14px; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 8px; }
+    .progress { height: 8px; border-radius: 20px; background: #eaf0f8; overflow: hidden; }
+    .progress > span { display: block; height: 100%; width: 82%; border-radius: inherit; background: linear-gradient(90deg, #60a5fa, #2563eb); }
+    .footer { text-align: center; color: #94a3b8; font-size: 10px; margin-top: 32px; }
+    .toast { position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: #172554; color: white; padding: 11px 16px; border-radius: 12px; font-size: 12px; transition: .25s; box-shadow: var(--shadow); z-index: 5; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    @media (max-width: 1000px) { .stats { grid-template-columns: repeat(2, 1fr); } .content-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 700px) {
+      .app { display: block; }
+      .sidebar { width: 100%; padding: 13px 15px; border-right: 0; border-bottom: 1px solid var(--line); gap: 12px; }
+      .sidebar .nav-label, .side-note { display: none; }
+      .nav { display: flex; overflow-x: auto; gap: 5px; padding-bottom: 2px; }
+      .nav button { white-space: nowrap; padding: 9px 11px; font-size: 11px; }
+      .nav .ico { font-size: 14px; }
+      .main { padding: 21px 15px 35px; }
+      .topbar { margin-bottom: 19px; }
+      .welcome { padding: 21px; }
+      .welcome h2 { font-size: 21px; }
+      .quick-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 390px) { .stats { gap: 9px; } .stat { padding: 13px; } .stat-value { font-size: 20px; } .language { padding: 8px; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">🎓</div>
+        <div><div class="brand-name">Student Life</div><div class="brand-sub">STUDY • MESS • CAMPUS</div></div>
+      </div>
+      <div class="nav-label" data-bn="মেনু" data-en="MENU">মেনু</div>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="active" data-section="home"><span class="ico">⌂</span><span data-bn="হোম" data-en="Home">হোম</span></button>
+        <button data-section="study"><span class="ico">📚</span><span data-bn="পড়াশোনা" data-en="Study">পড়াশোনা</span></button>
+        <button data-section="mess"><span class="ico">🍽️</span><span data-bn="মেস ম্যানেজমেন্ট" data-en="Mess Management">মেস ম্যানেজমেন্ট</span></button>
+        <button data-section="expense"><span class="ico">৳</span><span data-bn="খরচের হিসাব" data-en="Expenses">খরচের হিসাব</span></button>
+        <button data-section="profile"><span class="ico">♙</span><span data-bn="প্রোফাইল" data-en="Profile">প্রোফাইল</span></button>
+      </nav>
+      <div class="side-note">💡 <strong data-bn="ছোট্ট পরামর্শ" data-en="Quick tip">ছোট্ট পরামর্শ</strong><br><span data-bn="প্রতিদিনের খরচ লিখে রাখলে মাসের শেষে হিসাব করা সহজ হবে।" data-en="Track daily expenses to make monthly budgeting easier.">প্রতিদিনের খরচ লিখে রাখলে মাসের শেষে হিসাব করা সহজ হবে।</span></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow" data-bn="বৃহস্পতিবার, ২৬ নভেম্বর ২০২৬" data-en="Thursday, November 26, 2026">বৃহস্পতিবার, ২৬ নভেম্বর ২০২৬</div><h1 data-bn="ড্যাশবোর্ড" data-en="Dashboard">ড্যাশবোর্ড</h1></div>
+        <div class="top-actions">
+          <button class="language" id="langBtn" aria-label="Change language">EN</button>
+          <button class="icon-btn" id="notifyBtn" aria-label="Notifications">♧</button>
+          <div class="avatar" title="Student profile">S</div>
+        </div>
+      </header>
+
+      <section class="welcome">
+        <small data-bn="আসসালামু আলাইকুম 👋" data-en="Hello there 👋">আসসালামু আলাইকুম 👋</small>
+        <h2 data-bn="স্বাগতম, শিক্ষার্থী!" data-en="Welcome, Student!">স্বাগতম, শিক্ষার্থী!</h2>
+        <p data-bn="তোমার পড়াশোনা, মেস ও দৈনন্দিন হিসাব—সব এক জায়গায়।" data-en="Your study, mess and daily records — all in one place.">তোমার পড়াশোনা, মেস ও দৈনন্দিন হিসাব—সব এক জায়গায়।</p>
+        <span class="welcome-tag" data-bn="তোমার Student Life শুরু হোক আজ থেকেই" data-en="Make your student life organized">তোমার Student Life শুরু হোক আজ থেকেই</span>
+      </section>
+
+      <div class="section-head"><h3 data-bn="এক নজরে" data-en="At a glance">এক নজরে</h3><span data-bn="ডেমো তথ্য" data-en="Demo data">ডেমো তথ্য</span></div>
+      <section class="stats">
+        <article class="card stat"><div class="stat-top"><span class="stat-icon">📚</span><span>↗</span></div><div class="stat-label" data-bn="আজকের ক্লাস" data-en="Today's classes">আজকের ক্লাস</div><div class="stat-value">৪ টি</div><div class="stat-foot" data-bn="পরবর্তী ক্লাস: ১০:৩০ AM" data-en="Next class: 10:30 AM">পরবর্তী ক্লাস: ১০:৩০ AM</div></article>
+        <article class="card stat"><div class="stat-top"><span class="stat-icon">✓</span><span>82%</span></div><div class="stat-label" data-bn="উপস্থিতি" data-en="Attendance">উপস্থিতি</div><div class="stat-value">৮২%</div><div class="stat-foot" data-bn="এই সেমিস্টার" data-en="This semester">এই সেমিস্টার</div></article>
+        <article class="card stat"><div class="stat-top"><span class="stat-icon">🍽️</span><span>●</span></div><div class="stat-label" data-bn="এই মাসের মিল" data-en="Meals this month">এই মাসের মিল</div><div class="stat-value">৪২ টি</div><div class="stat-foot" data-bn="ডেমো হিসাব" data-en="Sample record">ডেমো হিসাব</div></article>
+        <article class="card stat"><div class="stat-top"><span class="stat-icon">৳</span><span>↘</span></div><div class="stat-label" data-bn="এই মাসের খরচ" data-en="This month's expenses">এই মাসের খরচ</div><div class="stat-value">৳ ৪,৫০০</div><div class="stat-foot" data-bn="ব্যক্তিগত ডেমো হিসাব" data-en="Personal sample record">ব্যক্তিগত ডেমো হিসাব</div></article>
+      </section>
+
+      <div class="section-head"><h3 data-bn="দ্রুত প্রবেশ" data-en="Quick access">দ্রুত প্রবেশ</h3><span data-bn="যেকোনো একটি বেছে নাও" data-en="Choose a feature">যেকোনো একটি বেছে নাও</span></div>
+      <section class="quick-grid">
+        <button class="quick" data-action="Class Routine"><span class="q-icon">🗓️</span><strong data-bn="ক্লাস রুটিন" data-en="Class Routine">ক্লাস রুটিন</strong><small data-bn="আজকের সময়সূচি" data-en="Today's schedule">আজকের সময়সূচি</small></button>
+        <button class="quick" data-action="Mess Management"><span class="q-icon">🍛</span><strong data-bn="মেস হিসাব" data-en="Mess Records">মেস হিসাব</strong><small data-bn="মিল ও বাজার" data-en="Meals and bazar">মিল ও বাজার</small></button>
+        <button class="quick" data-action="Expense Tracker"><span class="q-icon">💳</span><strong data-bn="খরচের হিসাব" data-en="Expense Tracker">খরচের হিসাব</strong><small data-bn="দৈনিক ব্যয়" data-en="Daily spending">দৈনিক ব্যয়</small></button>
+        <button class="quick" data-action="Notice Board"><span class="q-icon">📢</span><strong data-bn="নোটিশ বোর্ড" data-en="Notice Board">নোটিশ বোর্ড</strong><small data-bn="গুরুত্বপূর্ণ খবর" data-en="Important updates">গুরুত্বপূর্ণ খবর</small></button>
+      </section>
+
+      <div class="content-grid">
+        <section>
+          <div class="section-head"><h3 data-bn="আজকের ক্লাস রুটিন" data-en="Today's class routine">আজকের ক্লাস রুটিন</h3><span data-bn="সব দেখুন →" data-en="View all →">সব দেখুন →</span></div>
+          <div class="card panel">
+            <div class="routine-row"><div class="time">09:00 AM</div><div><div class="subject" data-bn="গণিত" data-en="Mathematics">গণিত</div><div class="teacher" data-bn="শিক্ষক: জনাব রহমান" data-en="Teacher: Mr. Rahman">শিক্ষক: জনাব রহমান</div></div><span class="room">Room 204</span></div>
+            <div class="routine-row"><div class="time">10:30 AM</div><div><div class="subject" data-bn="কম্পিউটার ফান্ডামেন্টাল" data-en="Computer Fundamentals">কম্পিউটার ফান্ডামেন্টাল</div><div class="teacher" data-bn="শিক্ষক: জনাবা নাসরিন" data-en="Teacher: Ms. Nasrin">শিক্ষক: জনাবা নাসরিন</div></div><span class="room">Lab 2</span></div>
+            <div class="routine-row"><div class="time">12:00 PM</div><div><div class="subject" data-bn="ইংরেজি" data-en="English">ইংরেজি</div><div class="teacher" data-bn="শিক্ষক: জনাব করিম" data-en="Teacher: Mr. Karim">শিক্ষক: জনাব করিম</div></div><span class="room">Room 105</span></div>
+          </div>
+        </section>
+        <section>
+          <div class="section-head"><h3 data-bn="সাম্প্রতিক নোটিশ" data-en="Recent notices">সাম্প্রতিক নোটিশ</h3><span data-bn="৩টি নতুন" data-en="3 updates">৩টি নতুন</span></div>
+          <div class="card panel">
+            <div class="notice"><span class="notice-dot"></span><div><strong data-bn="সেমিস্টার পরীক্ষার সম্ভাব্য তারিখ" data-en="Tentative semester exam dates">সেমিস্টার পরীক্ষার সম্ভাব্য তারিখ</strong><small data-bn="আজ • কলেজ অফিস" data-en="Today • College office">আজ • কলেজ অফিস</small></div></div>
+            <div class="notice"><span class="notice-dot"></span><div><strong data-bn="লাইব্রেরি কার্ড নবায়ন" data-en="Library card renewal">লাইব্রেরি কার্ড নবায়ন</strong><small data-bn="গতকাল • লাইব্রেরি" data-en="Yesterday • Library">গতকাল • লাইব্রেরি</small></div></div>
+            <div class="notice"><span class="notice-dot"></span><div><strong data-bn="অ্যাসাইনমেন্ট জমা দেওয়ার সময়" data-en="Assignment submission deadline">অ্যাসাইনমেন্ট জমা দেওয়ার সময়</strong><small data-bn="২৪ নভেম্বর • বিভাগীয় অফিস" data-en="November 24 • Department office">২৪ নভেম্বর • বিভাগীয় অফিস</small></div></div>
+          </div>
+          <div class="card panel" style="margin-top:15px">
+            <div class="section-head" style="margin:0"><h3 data-bn="সাপ্তাহিক লক্ষ্য" data-en="Weekly goal">সাপ্তাহিক লক্ষ্য</h3><span>82%</span></div>
+            <div class="progress-wrap"><div class="progress-label"><span data-bn="পড়াশোনার অগ্রগতি" data-en="Study progress">পড়াশোনার অগ্রগতি</span><strong>82%</strong></div><div class="progress"><span></span></div></div>
+          </div>
+        </section>
+      </div>
+      <div class="footer">© 2026 Student Life • <span data-bn="শিক্ষার্থীর জীবন হোক আরও গোছানো" data-en="Make student life more organized">শিক্ষার্থীর জীবন হোক আরও গোছানো</span></div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script>
+    let currentLang = "bn";
+    const toast = document.getElementById("toast");
+    let toastTimer;
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2300);
+    }
+    document.getElementById("langBtn").addEventListener("click", () => {
+      currentLang = currentLang === "bn" ? "en" : "bn";
+      document.documentElement.lang = currentLang;
+      document.querySelectorAll("[data-bn][data-en]").forEach(el => {
+        el.textContent = el.dataset[currentLang];
+      });
+      document.getElementById("langBtn").textContent = currentLang === "bn" ? "EN" : "বাংলা";
+    });
+    document.querySelectorAll(".nav button").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".nav button").forEach(item => item.classList.remove("active"));
+        button.classList.add("active");
+        const labels = {
+          home: ["হোম পেজ দেখানো হচ্ছে", "Showing Home dashboard"],
+          study: ["পড়াশোনা বিভাগটি পরবর্তী ধাপে তৈরি হবে", "Study section will be built next"],
+          mess: ["মেস ম্যানেজমেন্ট বিভাগটি পরবর্তী ধাপে তৈরি হবে", "Mess section will be built next"],
+          expense: ["খরচের হিসাব বিভাগটি পরবর্তী ধাপে তৈরি হবে", "Expense section will be built next"],
+          profile: ["প্রোফাইল বিভাগটি পরবর্তী ধাপে তৈরি হবে", "Profile section will be built next"]
+        };
+        showToast(labels[button.dataset.section][currentLang === "bn" ? 0 : 1]);
+      });
+    });
+    document.querySelectorAll(".quick").forEach(button => {
+      button.addEventListener("click", () => showToast(
+        currentLang === "bn" ? button.dataset.action + " — এই ফিচারটি পরবর্তী ধাপে চালু হবে।" : button.dataset.action + " — this feature will be added next."
+      ));
+    });
+    document.getElementById("notifyBtn").addEventListener("click", () =>
+      showToast(currentLang === "bn" ? "এখন কোনো নতুন নোটিফিকেশন নেই।" : "No new notifications.")
+    );
+  </script>
+</body>
+</html>
